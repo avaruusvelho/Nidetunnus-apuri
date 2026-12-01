@@ -1,6 +1,6 @@
 ;T.A.R.M.O: Todella Ammattimainen, Reipas ja Mukautuva Ohjelma © 2026 by Toni Tonteri is licensed under CC BY-NC-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
-;1.6
-versio := "1.6"
+;1.7
+versio := "1.7"
 
 #Requires AutoHotkey v2.0
 #SingleInstance Force
@@ -26,8 +26,10 @@ MyGui.Add("Edit", "w200 vTarramaara")
 MyGui.Add("Text",, "HOX! Suljettuasi tämän ruudun,`nvalitse auki olevan ensimmäisen`nniteen tiedoista kohta 'Nidetunnus:'`nja paina sitten a-kirjainta, niin ohjelma`nalkaa laittaa nidetunnuksia paikoilleen.`nÄlä koske tietokoneeseen, ennenkuin`nohjelma ilmoittaa olevansa valmis.`nJos ilmenee tarve pysäyttää ohjelma`nkesken suorituksen, paina Esc-näppäintä.`n")
 MyGui.Add("Text",, "HÄTÄSEIS-NAPPI: ESC`n")
 MyGui.Add("Text",, "Valitse jompikumpi tilanteen mukaan:")
-MyGui.Add("Radio", "Checked veiTulostettu", "Tarroja EI OLE tulostettu")
-MyGui.Add("Radio", "vonTulostettu", "Tarrat ON tulostettu`n")
+MyGui.Add("Radio", "Checked veiTulostettu", "Tarroja EI OLE tulostettu").OnEvent("Click", vaihdaStatusPaalle)
+MyGui.Add("Radio", "vonTulostettu", "Tarrat ON tulostettu`n").OnEvent("Click", vaihdaStatusPois)
+MyGui.Add("Text",, "Valitse genre tarvittaessa:")
+listaGenreista := MyGui.Add("DropDownList", "Choose1 vValittuGenre", ["Ei genreä", "Eläimet", "Erotiikka", "Erä", "Fantasia", "Helppolukuiset", "Historia", "Huumori", "Isotekstiset", "Joulu", "Jännitys", "Katselukirjat", "Kauhu", "Novellit", "Romantiikka", "Scifi", "Selkokirjat", "Sota", "Tavutetut", "Urheilu", "Uskonto"])
 if (A_UserName = "tonterto23")
 {
 	MyGui.Add("Button",, "Tonin genrenappi").onEvent("Click", genreLisays)
@@ -40,9 +42,36 @@ MyGui.Show()
 
 ; Tehdään sitten valmiiksi genren lisäyksen Gui
 genreGui := Gui()
-genreGui.Add("Text",, "Syötä nidetunnukset tähän lootaan:")
-genreGui.Add("Edit", "Multi",)
-genreGui.Add("Text",, "Valitse tästä pudotusvalikosta haluamasi genre:")
+genreGui.Add("Text",, "Syötä nidetunnus tähän lootaan:")
+poistettavaTunnus := genreGui.Add("Edit", "vIsbari")
+genreGui.Add("Text",, "Valitse genre:")
+genreLista := genreGui.Add("DropDownList", "Choose11 vGenre",["Eläimet", "Erotiikka", "Erä", "Fantasia", "Helppolukuiset", "Historia", "Huumori", "Isotekstiset", "Joulu", "Jännitys", "Katselukirjat", "Kauhu", "Novellit", "Romantiikka", "Scifi", "Selkokirjat", "Sota", "Tavutetut", "Urheilu", "Uskonto"])
+genreGui.Add("Button", "w100 h25 Default", "Seuraava nide").OnEvent("Click", nideSiiloon)
+genreGui.Add("Button", "X+50", "Lopeta genretys").OnEvent("Click", genretAuroraan)
+
+; Lisätään yleisimmille genreille arrayt
+elaimet 		:= Array("Eläimet", 1)
+erotiikka 		:= Array("Erotiikka", 2)
+era 			:= Array("Erä", 3)
+fantasia 		:= Array("Fantasia", 4)
+helppolukuiset 	:= Array("Helppolukuiset", 5)
+historia 		:= Array("Historia", 7)
+huumori 		:= Array("Huumori", 8)
+isotekstiset 	:= Array("Isotekstiset", 9)
+joulu 			:= Array("Joulu", 10)
+jannitys 		:= Array("Jännitys", 11)
+katselukirjat 	:= Array("Katselukirjat", 12)
+kauhu 			:= Array("Kauhu", 13)
+novellit 		:= Array("Novellit", 17)
+romantiikka 	:= Array("Romantiikka", 19)
+scifi 			:= Array("Scifi", 20)
+selko 			:= Array("Selkokirjat", 21)
+sota 			:= Array("Sota", 22)
+tavutetut 		:= Array("Tavutetut", 23)
+urheilu 		:= Array("Urheilu", 24)
+uskonto 		:= Array("Uskonto", 25)
+
+genret 			:= Array(elaimet, erotiikka, era, fantasia, helppolukuiset, historia, huumori, isotekstiset, joulu, jannitys, katselukirjat, kauhu, novellit, romantiikka, scifi, selko, sota, tavutetut, urheilu, uskonto)
 
 SendTabs(times)
 {
@@ -54,7 +83,86 @@ SendTabs(times)
 	return
 }
 
-genreLisays(*)
+SendDowns(times)
+{
+	Loop times
+	{
+		Send "{Down}"
+		Sleep 100
+	}
+}
+
+vaihdaStatusPois(*)
+{
+	listaGenreista.Choose(1)
+	listaGenreista.Enabled := false
+}
+
+vaihdaStatusPaalle(*)
+{
+	listaGenreista.Enabled := true
+}
+
+genretAuroraan(*)
+{
+	For genre in genret
+	{
+		if (genre.Length > 2)
+		{	
+			genreGui.Hide()
+			MsgBox "Nyt genrenä: " genre[1] ". Mene etä-Silverin niteiden hakuun ja avaa 'Laajennettu haku', sitten paina nuolta oikealle ->"
+			KeyWait "Right", "D"
+			Sleep 500
+			
+			For isbn in genre
+			{
+				if (A_Index > 2)
+				{
+					SendText isbn "/is TAI "
+					Sleep 100
+				}
+			}
+			Sleep 100
+			SendTabs(8)
+			Send "{Enter}"
+			SendTabs(3)
+			Send "{Enter}"
+			Sleep 100
+			SendTabs(7)
+			SendDowns(8)
+			sendTabs(48)
+			Send "{Enter}"
+			Sleep 100
+		}
+	}
+	
+	MsgBox "Valmista tuli!"
+	ExitApp
+	
+	
+	;eläimet 1
+	;erotiikka 2
+	;erä 3
+	;fantasia 4
+	;helppo 5
+	;historia 7
+	;huumori 8
+	;isoteksiset 9
+	;joulu 10
+	;jännitys 11
+	;katselu 12
+	;kauhu 13
+	;novellit 17
+	;romantiikka 19
+	;scifi 20
+	;selko 21
+	;sota 22
+	;tavu 23
+	;urheilu 24
+	;uskonto 25
+}
+
+genreTiedostosta()
 {
 	valittuFilu := FileSelect(3, A_Desktop, "Valitse tiedosto", "Text Documents (*.txt; *.doc)")
 	if (valittuFilu = "")
@@ -97,6 +205,58 @@ genreLisays(*)
 		{
 			MsgBox "Jotakin meni pieleen."
 		}
+	}
+}
+
+nideSiiloon(*)
+{
+	tallennettu := genreGui.Submit()
+	switch tallennettu.Genre
+	{
+		case "Eläimet": 		elaimet.Push(String(tallennettu.Isbari))
+		case "Erotiikka": 		erotiikka.Push(String(tallennettu.Isbari))
+		case "Erä": 			era.Push(String(tallennettu.Isbari))
+		case "Fantasia": 		fantasia.Push(String(tallennettu.Isbari))
+		case "Helppolukuiset": 	helppolukuiset.Push(String(tallennettu.Isbari))
+		case "Historia": 		historia.Push(String(tallennettu.Isbari))
+		case "Huumori": 		huumori.Push(String(tallennettu.Isbari))
+		case "Isotekstiset": 	isotekstiset.Push(String(tallennettu.Isbari))
+		case "Joulu": 			joulu.Push(String(tallennettu.Isbari))
+		case "Jännitys": 		jannitys.Push(String(tallennettu.Isbari))
+		case "Katselukirjat": 	katselukirjat.Push(String(tallennettu.Isbari))
+		case "Kauhu": 			kauhu.Push(String(tallennettu.Isbari))
+		case "Novellit": 		novellit.Push(String(tallennettu.Isbari))
+		case "Romantiikka": 	romantiikka.Push(String(tallennettu.Isbari))
+		case "Scifi": 			scifi.Push(String(tallennettu.Isbari))
+		case "Selkokirjat": 	selko.Push(String(tallennettu.Isbari))
+		case "Sota": 			sota.Push(String(tallennettu.Isbari))
+		case "Tavutetut": 		tavutetut.Push(String(tallennettu.Isbari))
+		case "Urheilu":			urheilu.Push(String(tallennettu.Isbari))
+		case "Uskonto": 		uskonto.Push(String(tallennettu.Isbari))
+	}
+	genreLista.Choose(tallennettu.Genre)
+	poistettavaTunnus.Text := ""
+	Sleep 250
+	genreManuaalisesti()
+}
+
+genreManuaalisesti()
+{	
+	; genreGui esiin
+	genreGui.Show()
+}
+
+genreLisays(*)
+{
+	lisaysTapa := MsgBox("Lisäätkö tiedostot manuaalisesti ('Kyllä') vai otetaanko tiedostosta ('Ei')?", "Manuaalisesti vai tiedostosta", "YesNo")
+	if (lisaysTapa = "No")
+	{
+		genreTiedostosta()
+	}
+	else if (lisaysTapa = "Yes")
+	{
+		MyGui.Hide()
+		genreManuaalisesti()
 	}
 }
 
@@ -263,7 +423,19 @@ seuraavatTarrat(*)
 		if (Saved.eiTulostettu = 1)
 		{
 			;Tarroja ei ole vielä tulostettu, siirretään nide tarroitettavien siiloon
-			SendTabs(20)
+			SendTabs(9)
+			if (Saved.ValittuGenre != "Ei genreä")
+			{
+				For genre in genret
+				{
+					if (genre[1] = Saved.ValittuGenre)
+					{
+						SendDowns(genre[2])
+					}
+				}
+			}
+			
+			SendTabs(11)
 			Sleep 500
 			Send "{Space}"
 			;Välilyönti -> Siirretään siiloon

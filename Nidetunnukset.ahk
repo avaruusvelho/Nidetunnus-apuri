@@ -298,31 +298,6 @@ seuraavatTarrat(*)
 {   
 	Saved := MyGui.Submit()
 	
-	Send "^+"
-	Sleep 100
-	Send "j"
-	Sleep 100
-	SendShiftTabs(2)
-	Send "{Enter}"
-	Sleep 100
-	SendTabs(2)
-	Send Saved.ISBN
-	Sleep 100
-	sendTabs(8)
-	Send "{Enter}"
-	Sleep 100
-	SendTabs(10)
-	SendDowns(8)
-	SendShiftTabs(19)
-	Send "{Enter}"
-	Sleep 100
-	Send "^+"
-	Sleep 100
-	Send "d"
-	Sleep 100
-	SendTabs(6)
-	
-	
 	if (Saved.Nidetunnus = "" or InStr(Saved.Nidetunnus, "179N" , 0, 1) = 0)
 	{
 		MsgBox "Nidetunnuksessa virhe! Koitetaan uudestaan, paina 'OK' jatkaaksesi.", "Virheilmoitus"
@@ -366,6 +341,30 @@ seuraavatTarrat(*)
 	; Odotetaan käyttäjältä a:n painoa
 	KeyWait "a", "D"
 	Sleep 500
+	
+	Send "^+"
+	Sleep 100
+	Send "j"
+	Sleep 100
+	SendShiftTabs(2)
+	Send "{Enter}"
+	Sleep 100
+	SendTabs(2)
+	Send Saved.ISBN
+	Sleep 100
+	sendTabs(8)
+	Send "{Enter}"
+	Sleep 100
+	SendTabs(10)
+	SendDowns(8)
+	SendShiftTabs(19)
+	Send "{Enter}"
+	Sleep 100
+	Send "^+"
+	Sleep 100
+	Send "d"
+	Sleep 100
+	SendTabs(6)
 
 	Loop Saved.Tarramaara
 	{

@@ -1,6 +1,7 @@
 ;T.A.R.M.O: Todella Ammattimainen, Reipas ja Mukautuva Ohjelma © 2026 by Toni Tonteri is licensed under CC BY-NC-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
-;1.7
-versio := "1.7"
+;1.8
+versio := "1.8"
+
 
 #Requires AutoHotkey v2.0
 #SingleInstance Force
@@ -19,6 +20,8 @@ MyGui := Gui()
 MyGui.Title := "T.A.R.M.O"
 MyGui.Add("Text", "w200 Center", "T.A.R.M.O:")
 MyGui.Add("Text", "w200 Center", "Todella Ammattimainen, Reipas ja Mukautuva Ohjelma")
+MyGui.Add("Text",, "Syötä tarroitettavan nimekkeen ISBN tähän:")
+MyGui.Add("Edit", "w200 vISBN")
 MyGui.Add("Text",, "Syötä ensimmäinen nidetunnus tähän:")
 MyGui.Add("Edit", "w200 vNidetunnus")
 MyGui.Add("Text",, "Syötä tarrojen kokonaismäärä tähän:")
@@ -83,6 +86,16 @@ SendTabs(times)
 	return
 }
 
+SendShiftTabs(times)
+{
+	Loop times
+	{
+		Send "+{Tab}"
+		Sleep 100
+	}
+	return
+}
+
 SendDowns(times)
 {
 	Loop times
@@ -110,7 +123,7 @@ genretAuroraan(*)
 		if (genre.Length > 2)
 		{	
 			genreGui.Hide()
-			MsgBox "Nyt genrenä: " genre[1] ". Mene etä-Silverin niteiden hakuun ja avaa 'Laajennettu haku', sitten paina nuolta oikealle ->"
+			MsgBox "Nyt genrenä: '" genre[1] "'. Mene etä-Silverin niteiden hakuun ja avaa 'Laajennettu haku', sitten paina nuolta oikealle ->`nKun olet laittanut sijainnin '" genre[1] "' joukkomuutoksella paikalleen, paina nuolta oikealle uudestaan."
 			KeyWait "Right", "D"
 			Sleep 500
 			
@@ -133,33 +146,13 @@ genretAuroraan(*)
 			sendTabs(48)
 			Send "{Enter}"
 			Sleep 100
+			; Odotetaan, että käyttäjä saanut hommansa hoidettua
+			KeyWait "Right", "D"
 		}
 	}
 	
 	MsgBox "Valmista tuli!"
 	ExitApp
-	
-	
-	;eläimet 1
-	;erotiikka 2
-	;erä 3
-	;fantasia 4
-	;helppo 5
-	;historia 7
-	;huumori 8
-	;isoteksiset 9
-	;joulu 10
-	;jännitys 11
-	;katselu 12
-	;kauhu 13
-	;novellit 17
-	;romantiikka 19
-	;scifi 20
-	;selko 21
-	;sota 22
-	;tavu 23
-	;urheilu 24
-	;uskonto 25
 }
 
 genreTiedostosta()
@@ -305,6 +298,31 @@ seuraavatTarrat(*)
 {   
 	Saved := MyGui.Submit()
 	
+	Send "^+"
+	Sleep 100
+	Send "j"
+	Sleep 100
+	SendShiftTabs(2)
+	Send "{Enter}"
+	Sleep 100
+	SendTabs(2)
+	Send Saved.ISBN
+	Sleep 100
+	sendTabs(8)
+	Send "{Enter}"
+	Sleep 100
+	SendTabs(10)
+	SendDowns(8)
+	SendShiftTabs(19)
+	Send "{Enter}"
+	Sleep 100
+	Send "^+"
+	Sleep 100
+	Send "d"
+	Sleep 100
+	SendTabs(6)
+	
+	
 	if (Saved.Nidetunnus = "" or InStr(Saved.Nidetunnus, "179N" , 0, 1) = 0)
 	{
 		MsgBox "Nidetunnuksessa virhe! Koitetaan uudestaan, paina 'OK' jatkaaksesi.", "Virheilmoitus"
@@ -313,6 +331,11 @@ seuraavatTarrat(*)
 	else if (Saved.Tarramaara = "" or IsNumber(Saved.Tarramaara) = false)
 	{
 		MsgBox "Tarramäärässä virhe! Koitetaan uudestaan, paina 'OK' jatkaaksesi.", "Virheilmoitus"
+		Reload
+	}
+	else if (Saved.ISBN = "")
+	{
+		MsgBox "ISBN tyhjä! Koitetaan uudestaan, paina 'OK' jatkaaksesi.", "Virheilmoitus"
 		Reload
 	}
 	

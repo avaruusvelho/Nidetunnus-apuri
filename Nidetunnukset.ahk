@@ -1,10 +1,12 @@
 ;T.A.R.M.O: Todella Ammattimainen, Reipas ja Mukautuva Ohjelma © 2026 by Toni Tonteri is licensed under CC BY-NC-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
-;1.8
-versio := "1.8"
+;1.8.5
+versio := "1.8.5"
 
 
 #Requires AutoHotkey v2.0
 #SingleInstance Force
+
+InstallKeybdHook false
 
 ;Tehdään hätästop painamalla Esc-näppäintä
 Esc::
@@ -26,7 +28,7 @@ MyGui.Add("Text",, "Syötä ensimmäinen nidetunnus tähän:")
 MyGui.Add("Edit", "w200 vNidetunnus")
 MyGui.Add("Text",, "Syötä tarrojen kokonaismäärä tähän:")
 MyGui.Add("Edit", "w200 vTarramaara")
-MyGui.Add("Text",, "HOX! Suljettuasi tämän ruudun,`nmene kohtaan 'Niteiden haku'`nja paina sitten a-kirjainta, niin ohjelma`nalkaa laittaa nidetunnuksia paikoilleen.`nÄlä koske tietokoneeseen, ennenkuin`nohjelma ilmoittaa olevansa valmis.`nJos ilmenee tarve pysäyttää ohjelma`nkesken suorituksen, paina Esc-näppäintä.`n")
+MyGui.Add("Text",, "HOX! Suljettuasi tämän ruudun,`nvalitse auki olevan ensimmäisen`nniteen tiedoista kohta 'Nidetunnus:'`nja paina sitten a-kirjainta, niin ohjelma`nalkaa laittaa nidetunnuksia paikoilleen.`nÄlä koske tietokoneeseen, ennenkuin`nohjelma ilmoittaa olevansa valmis.`nJos ilmenee tarve pysäyttää ohjelma`nkesken suorituksen, paina Esc-näppäintä.`n")
 MyGui.Add("Text",, "HÄTÄSEIS-NAPPI: ESC`n")
 MyGui.Add("Text",, "Valitse jompikumpi tilanteen mukaan:")
 MyGui.Add("Radio", "Checked veiTulostettu", "Tarroja EI OLE tulostettu").OnEvent("Click", vaihdaStatusPaalle)
@@ -88,11 +90,14 @@ SendTabs(times)
 
 SendShiftTabs(times)
 {
+	Send "{Shift down}"
+	Sleep 100
 	Loop times
 	{
-		Send "+{Tab}"
+		Send "{Tab}"
 		Sleep 100
 	}
+	Send "{Shift up}"
 	return
 }
 
@@ -340,30 +345,40 @@ seuraavatTarrat(*)
 
 	; Odotetaan käyttäjältä a:n painoa
 	KeyWait "a", "D"
+	;Send "{a up}"
 	Sleep 500
 	
-	Send "^+"
+	; Seuraava pätkä hoitaa itse nidetunnusta odottavien niteiden haun
+	Send "{Ctrl down}"
+	Send "{Shift down}"
 	Sleep 100
+	Send "{Ctrl up}"
+	Send "{Shift up}"
+	Sleep 500
 	Send "j"
-	Sleep 100
+	Sleep 500
 	SendShiftTabs(2)
 	Send "{Enter}"
-	Sleep 100
+	Sleep 500
 	SendTabs(2)
 	Send Saved.ISBN
 	Sleep 100
 	sendTabs(8)
 	Send "{Enter}"
-	Sleep 100
+	Sleep 500
 	SendTabs(10)
 	SendDowns(8)
 	SendShiftTabs(19)
 	Send "{Enter}"
+	Sleep 5000
+	Send "{Ctrl down}"
+	Send "{Shift down}"
 	Sleep 100
-	Send "^+"
-	Sleep 100
+	Send "{Ctrl up}"
+	Send "{Shift up}"
+	Sleep 500
 	Send "d"
-	Sleep 100
+	Sleep 2000
 	SendTabs(6)
 
 	Loop Saved.Tarramaara

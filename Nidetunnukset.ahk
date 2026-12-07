@@ -22,8 +22,6 @@ MyGui := Gui()
 MyGui.Title := "T.A.R.M.O"
 MyGui.Add("Text", "w200 Center", "T.A.R.M.O:")
 MyGui.Add("Text", "w200 Center", "Todella Ammattimainen, Reipas ja Mukautuva Ohjelma")
-MyGui.Add("Text",, "Syötä tarroitettavan nimekkeen ISBN tähän:")
-MyGui.Add("Edit", "w200 vISBN")
 MyGui.Add("Text",, "Syötä ensimmäinen nidetunnus tähän:")
 MyGui.Add("Edit", "w200 vNidetunnus")
 MyGui.Add("Text",, "Syötä tarrojen kokonaismäärä tähän:")
@@ -313,11 +311,6 @@ seuraavatTarrat(*)
 		MsgBox "Tarramäärässä virhe! Koitetaan uudestaan, paina 'OK' jatkaaksesi.", "Virheilmoitus"
 		Reload
 	}
-	else if (Saved.ISBN = "")
-	{
-		MsgBox "ISBN tyhjä! Koitetaan uudestaan, paina 'OK' jatkaaksesi.", "Virheilmoitus"
-		Reload
-	}
 	
 	edellinenNidetunnus := Saved.Nidetunnus
 	varaNidetunnus := edellinenNidetunnus ;Tämä erroreita varten
@@ -347,34 +340,6 @@ seuraavatTarrat(*)
 	KeyWait "a", "D"
 	;Send "{a up}"
 	Sleep 500
-	
-	; Seuraava pätkä hoitaa itse nidetunnusta odottavien niteiden haun
-	SendTabs(2)
-	Send "{Enter}"
-	Sleep 500
-	SendShiftTabs(2)
-	Send "{Enter}"
-	Sleep 500
-	SendTabs(2)
-	Send Saved.ISBN
-	Sleep 100
-	sendTabs(8)
-	Send "{Enter}"
-	Sleep 500
-	SendTabs(10)
-	SendDowns(8)
-	SendShiftTabs(19)
-	Send "{Enter}"
-	Sleep 5000
-	Send "{Ctrl down}"
-	Send "{Shift down}"
-	Sleep 100
-	Send "{Ctrl up}"
-	Send "{Shift up}"
-	Sleep 500
-	Send "d"
-	Sleep 2000
-	SendTabs(6)
 
 	Loop Saved.Tarramaara
 	{

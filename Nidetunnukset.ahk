@@ -1,6 +1,6 @@
 ;T.A.R.M.O: Todella Ammattimainen, Reipas ja Mukautuva Ohjelma © 2026 by Toni Tonteri is licensed under CC BY-NC-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
-;1.8.5
-versio := "1.8.5"
+;1.8.6
+versio := "1.8.6"
 
 
 #Requires AutoHotkey v2.0
@@ -349,13 +349,8 @@ seuraavatTarrat(*)
 	Sleep 500
 	
 	; Seuraava pätkä hoitaa itse nidetunnusta odottavien niteiden haun
-	Send "{Ctrl down}"
-	Send "{Shift down}"
-	Sleep 100
-	Send "{Ctrl up}"
-	Send "{Shift up}"
-	Sleep 500
-	Send "j"
+	SendTabs(2)
+	Send "{Enter}"
 	Sleep 500
 	SendShiftTabs(2)
 	Send "{Enter}"

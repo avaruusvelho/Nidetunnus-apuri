@@ -1,6 +1,6 @@
 ;T.A.R.M.O: Todella Ammattimainen, Reipas ja Mukautuva Ohjelma © 2026 by Toni Tonteri is licensed under CC BY-NC-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
-;1.9
-versio := "1.9"
+;1.9.1
+versio := "1.9.1"
 
 ;TODO 'varatarmo' gittiin, varatarmon asennus tänne
 
@@ -303,47 +303,6 @@ update(*)
 	}
 }
 
-varatarmo(*)
-{
-	Download "TODO tähän linkki", "VaraTarmo.ahk"
-	try ;Koitetaan lukea ladattua tiedostoa
-	{
-		TempFileObj := FileOpen(A_ScriptDir "\VaraTarmo.ahk", "r")
-		Sleep 100
-		TempFileObj.ReadLine()
-		uusiVersio := TempFileObj.ReadLine()
-		uusiVersio := SubStr(uusiVersio, 2)
-		TempFileObj.Close()
-		Sleep 100
-		FileDelete(A_ScriptDir "\VaraTarmo.ahk")
-		
-		if VerCompare(versio, uusiVersio) < 0
-		{
-			MsgBox "Päivitys löytyi, paina 'OK' aloittaaksesi päivityksen`nNykyinen versio: " versio "`nUusi versio: " uusiVersio
-			;Download "https://raw.githubusercontent.com/avaruusvelho/Nidetunnus-apuri/refs/heads/main/Nidetunnukset.ahk", "Nidetunnukset.ahk"
-			MsgBox "Päivityksen lataus onnistui, mutta sovellus vaatii uudelleenkäynnistyksen. Paina 'OK' käynnistääksesi ohjelman uudelleen."
-			Reload
-			Sleep 5000
-			MsgBox "Törmättiin odottamattomaan ongelmaan, käynnistä ohjelma uudestaan."
-			ExitApp
-		}
-		else if VerCompare(versio, uusiVersio) = 0
-		{
-			MsgBox "Sinulla on jo uusin versio käytössä!`nNykyinen versio: " versio "`nUusi versio: " uusiVersio
-		}
-		else
-		{
-			MsgBox "Sinulla on uudempi versio kuin verkossa, tämän ei pitäisi olla mahdollista. Kysy Toni paikalle jos voit.`nNykyinen versio: " versio "`nUusi versio: " uusiVersio
-		}
-	}
-	catch OSError ;Tämä ottaa kiinni jos syystä tai toisesta filua ei löydy
-	{
-		MsgBox "Varatarmoa ei ole vielä asennettu, asennetaan se nyt."
-		TempFileObj := FileOpen(A_ScriptDir "\VaraTarmo.ahk", "rw")
-		ExitApp
-	}
-}
-
 seuraavatTarrat(*)
 {   
 	Saved := MyGui.Submit()
@@ -408,7 +367,7 @@ seuraavatTarrat(*)
 	ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
 	Sleep 500
 	SendTabs(2)
-	ControlSend Saved.ISBN, aktiivinenIkkuna
+	Send Saved.ISBN
 	Sleep 100
 	sendTabs(8)
 	ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
@@ -421,7 +380,16 @@ seuraavatTarrat(*)
 	SendTabs(18)
 	ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
 	Sleep 2000
-	SendTabs(6)
+	
+	; Tarkistetaan, onko tarroja tulostettu ja mennään sen mukaan
+	if (Saved.onTulostettu = 1)
+	{
+		SendTabs(5)
+	}
+	else if (Saved.eiTulostettu = 1)
+	{
+		SendTabs(6)
+	}
 
 	Loop Saved.Tarramaara
 	{
@@ -493,7 +461,7 @@ seuraavatTarrat(*)
 			}
 		}
 		
-		ControlSend edellinenNidetunnus, aktiivinenIkkuna
+		Send edellinenNidetunnus
 		Sleep 500
 		
 		;Tässä välissä eritellään, ollaanko tulostettu tarrat vai ei ja toimitaan tilanteen mukaan

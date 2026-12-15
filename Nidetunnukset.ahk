@@ -1,8 +1,6 @@
 ;T.A.R.M.O: Todella Ammattimainen, Reipas ja Mukautuva Ohjelma © 2026 by Toni Tonteri is licensed under CC BY-NC-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
-;1.9.1
-versio := "1.9.1"
-
-;TODO 'varatarmo' gittiin, varatarmon asennus tänne
+;1.9.2
+versio := "1.9.2"
 
 
 #Requires AutoHotkey v2.0
@@ -18,6 +16,18 @@ Esc::
 	ExitApp
 }
 
+;VaraTarmon alustus
+try ;Katsotaan löytyykö VaraTarmo jo
+{
+	varaTarmo := FileOpen(A_ScriptDir "\VaraTarmo.ahk", "r")
+	varaTarmo.Close()
+}
+catch OSError ;Tämä ottaa kiinni jos filua ei löydy
+{
+	MsgBox "VaraTarmoa ei ole vielä asennettu, paina OK asentaaksesi sen."
+	Download "https://raw.githubusercontent.com/avaruusvelho/Nidetunnus-apuri/refs/heads/main/VaraTarmo.ahk", "VaraTarmo.ahk"
+}
+
 uudelleenAloitus:
 
 ; Tehdään seuraavaksi alkuvalikko
@@ -26,12 +36,12 @@ MyGui.Title := "T.A.R.M.O"
 MyGui.Add("Text", "w200 Center", "T.A.R.M.O:")
 MyGui.Add("Text", "w200 Center", "Todella Ammattimainen, Reipas ja Mukautuva Ohjelma")
 MyGui.Add("Text",, "Syötä tarroitettavan nimekkeen ISBN tähän:")
-MyGui.Add("Edit", "w200 vISBN")
+isbnCtrl := MyGui.Add("Edit", "w200 vISBN")
 MyGui.Add("Text",, "Syötä ensimmäinen nidetunnus tähän:")
-MyGui.Add("Edit", "w200 vNidetunnus Uppercase")
+nidetunnusCtrl := MyGui.Add("Edit", "w200 vNidetunnus Uppercase")
 MyGui.Add("Text",, "Syötä tarrojen kokonaismäärä tähän:")
-MyGui.Add("Edit", "w200 vTarramaara")
-MyGui.Add("Text",, "HOX! Suljettuasi tämän ruudun,`nvalitse auki olevan ensimmäisen`nniteen tiedoista kohta 'Nidetunnus:'`nja paina sitten a-kirjainta, niin ohjelma`nalkaa laittaa nidetunnuksia paikoilleen.`nÄlä koske tietokoneeseen, ennenkuin`nohjelma ilmoittaa olevansa valmis.`nJos ilmenee tarve pysäyttää ohjelma`nkesken suorituksen, paina Esc-näppäintä.`n")
+tarramaaraCtrl := MyGui.Add("Edit", "w200 vTarramaara")
+MyGui.Add("Text",, "HOX! Suljettuasi tämän ruudun,`nsiirry etäSilverissä Niteiden hakuun,`nklikkaa vapaasanahaku-kenttää`nja paina sitten a-kirjainta, niin ohjelma`nalkaa laittaa nidetunnuksia paikoilleen.`nÄlä koske tietokoneeseen, ennenkuin`nohjelma ilmoittaa olevansa valmis.`nJos ilmenee tarve pysäyttää ohjelma`nkesken suorituksen, paina Esc-näppäintä.`n")
 MyGui.Add("Text",, "HÄTÄSEIS-NAPPI: ESC`n")
 MyGui.Add("Text",, "Valitse jompikumpi tilanteen mukaan:")
 MyGui.Add("Radio", "Checked veiTulostettu", "Tarroja EI OLE tulostettu").OnEvent("Click", vaihdaStatusPaalle)
@@ -47,6 +57,22 @@ MyGui.Add("Button", "w100 h25", "OK").OnEvent("Click", seuraavatTarrat)
 MyGui.Add("Button", "X+50", "Päivitys").OnEvent("Click", update)
 MyGui.Show()
 ;Return
+
+;Tehdään Enterille oma hotkey, joka toimii vain ensimmäisen kahden lootan kanssa
+Enter::
+{
+	if (isbnCtrl.Visible = 1)
+	{
+		if (isbnCtrl.Focused = 1)
+		{
+			nidetunnusCtrl.Focus()
+		}
+		else if (nidetunnusCtrl.Focused = 1)
+		{
+			tarramaaraCtrl.Focus()
+		}
+	}
+}
 
 ; Tehdään sitten valmiiksi genren lisäyksen Gui
 genreGui := Gui()
@@ -265,7 +291,7 @@ genreLisays(*)
 
 update(*)
 {
-	Download "https://raw.githubusercontent.com/avaruusvelho/Nidetunnus-apuri/refs/heads/main/Nidetunnukset.ahk", "temp.txt"
+	Download "https://raw.githubusercontent.com/avaruusvelho/Nidetunnus-apuri/refs/heads/main/TARMO.ahk", "temp.txt"
 	try ;Koitetaan lukea ladattua tiedostoa
 	{
 		TempFileObj := FileOpen(A_ScriptDir "\temp.txt", "r")
@@ -280,7 +306,7 @@ update(*)
 		if VerCompare(versio, uusiVersio) < 0
 		{
 			MsgBox "Päivitys löytyi, paina 'OK' aloittaaksesi päivityksen`nNykyinen versio: " versio "`nUusi versio: " uusiVersio
-			Download "https://raw.githubusercontent.com/avaruusvelho/Nidetunnus-apuri/refs/heads/main/Nidetunnukset.ahk", "Nidetunnukset.ahk"
+			Download "https://raw.githubusercontent.com/avaruusvelho/Nidetunnus-apuri/refs/heads/main/TARMO.ahk", "TARMO.ahk"
 			MsgBox "Päivityksen lataus onnistui, mutta sovellus vaatii uudelleenkäynnistyksen. Paina 'OK' käynnistääksesi ohjelman uudelleen."
 			Reload
 			Sleep 5000

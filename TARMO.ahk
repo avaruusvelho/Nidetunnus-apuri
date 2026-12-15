@@ -1,6 +1,6 @@
 ;T.A.R.M.O: Todella Ammattimainen, Reipas ja Mukautuva Ohjelma © 2026 by Toni Tonteri is licensed under CC BY-NC-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
-;1.9.2
-versio := "1.9.2"
+;1.9.3
+versio := "1.9.3"
 
 
 #Requires AutoHotkey v2.0
@@ -61,16 +61,19 @@ MyGui.Show()
 ;Tehdään Enterille oma hotkey, joka toimii vain ensimmäisen kahden lootan kanssa
 Enter::
 {
-	if (isbnCtrl.Visible = 1)
+	if (isbnCtrl.Focused = 1)
 	{
-		if (isbnCtrl.Focused = 1)
-		{
-			nidetunnusCtrl.Focus()
-		}
-		else if (nidetunnusCtrl.Focused = 1)
-		{
-			tarramaaraCtrl.Focus()
-		}
+		Sleep 50
+		nidetunnusCtrl.Focus()
+	}
+	else if (nidetunnusCtrl.Focused = 1)
+	{
+		Sleep 50
+		tarramaaraCtrl.Focus()
+	}
+	else
+	{
+		Send "{Enter}"
 	}
 }
 

@@ -1,13 +1,10 @@
 ;T.A.R.M.O: Todella Ammattimainen, Reipas ja Mukautuva Ohjelma © 2026 by Toni Tonteri is licensed under CC BY-NC-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
-;1.9.3
-versio := "1.9.3"
+;1.9.4
+versio := "1.9.4"
 
 
 #Requires AutoHotkey v2.0
 #SingleInstance Force
-
-; Tarvittavia muuttujia tähän
-global aktiivinenIkkuna := 0
 
 ;Tehdään hätästop painamalla Esc-näppäintä
 Esc::
@@ -55,6 +52,10 @@ if (A_UserName = "tonterto23")
 MyGui.Add("Text",, "`nPaina 'OK' sulkeaksesi tämän ruudun ja`nsiirtyäksesi eteenpäin")
 MyGui.Add("Button", "w100 h25", "OK").OnEvent("Click", seuraavatTarrat)
 MyGui.Add("Button", "X+50", "Päivitys").OnEvent("Click", update)
+MyGui.OnEvent("Close", MyGui_Close)
+MyGui_Close(thisGui) {  ; Declaring this parameter is optional.
+    ExitApp
+}
 MyGui.Show()
 ;Return
 
@@ -112,10 +113,10 @@ genret 			:= Array(elaimet, erotiikka, era, fantasia, helppolukuiset, historia, 
 
 SendTabs(times)
 {
-	global aktiivinenIkkuna
+	
 	Loop times
 	{
-		ControlSend "{Tab down}{Tab up}", aktiivinenIkkuna
+		Send "{Tab down}{Tab up}"
 		Sleep 50
 	}
 	return
@@ -123,12 +124,12 @@ SendTabs(times)
 
 SendShiftTabs(times)
 {
-	global aktiivinenIkkuna
-	;ControlSend "{Shift down}", aktiivinenIkkuna
+	
+	;Send "{Shift down}"
 	Sleep 100
 	Loop times
 	{
-		ControlSend "{Shift down}{Tab down}{Tab up}{Shift up}", aktiivinenIkkuna
+		Send "{Shift down}{Tab down}{Tab up}{Shift up}"
 		Sleep 100
 	}
 	return
@@ -136,10 +137,10 @@ SendShiftTabs(times)
 
 SendDowns(times)
 {
-	global aktiivinenIkkuna
+	
 	Loop times
 	{
-		ControlSend "{Down down}{Down up}", aktiivinenIkkuna
+		Send "{Down down}{Down up}"
 		Sleep 100
 	}
 }
@@ -176,14 +177,14 @@ genretAuroraan(*)
 			}
 			Sleep 100
 			SendTabs(8)
-			ControlSend "{Enter}"
+			Send "{Enter}"
 			SendTabs(3)
-			ControlSend "{Enter}"
+			Send "{Enter}"
 			Sleep 100
 			SendTabs(7)
 			SendDowns(8)
 			sendTabs(48)
-			ControlSend "{Enter}"
+			Send "{Enter}"
 			Sleep 100
 			; Odotetaan, että käyttäjä saanut hommansa hoidettua
 			KeyWait "Right", "D"
@@ -346,11 +347,11 @@ seuraavatTarrat(*)
 		MsgBox "Tarramäärässä virhe! Koitetaan uudestaan, paina 'OK' jatkaaksesi.", "Virheilmoitus"
 		Reload
 	}
-	else if (Saved.ISBN = "" or IsDigit(Saved.ISBN) = false)
-	{
-		MsgBox "ISBN:ssä oli jotain häikkää! Koitetaan uudestaan, paina 'OK' jatkaaksesi.", "Virheilmoitus"
-		Reload
-	}
+	;else if (Saved.ISBN = "" or IsDigit(Saved.ISBN) = false)
+	;{
+	;	MsgBox "ISBN:ssä oli jotain häikkää! Koitetaan uudestaan, paina 'OK' jatkaaksesi.", "Virheilmoitus"
+	;	Reload
+	;}
 	
 	edellinenNidetunnus := Saved.Nidetunnus
 	varaNidetunnus := edellinenNidetunnus ;Tämä erroreita varten
@@ -380,34 +381,42 @@ seuraavatTarrat(*)
 	KeyWait "a", "D"
 	Sleep 500
 	
-	; Tallennetaan tässä vaiheessa käyttämämme ikkunan id jatkoa varten, jollei sitä jo ole tallennettu
-	global aktiivinenIkkuna
-	;if (aktiivinenIkkuna != 0)
-	;{
-		aktiivinenIkkuna := WinGetID("A")
-		;WinMinimize aktiivinenIkkuna
-	;}
+	;Tarkistetaan, aloitetaanko jo valmiiksi nidetunnuksen kohdalta
+	Send "{Ctrl down}a{Ctrl up}"
+	Sleep 100
+	Send "{Ctrl down}a{Ctrl up}"
+	Sleep 400
+	Send "{Ctrl down}c{Ctrl up}"
+	Sleep 100
+	Send "{Ctrl down}c{Ctrl up}"
+	Sleep 400
+	
+	if (InStr(A_Clipboard, "LKES" , 1, 1) = 1)
+	{
+		Goto ollaanNidetunnuksessa
+	}
+	
 	
 	; Seuraava pätkä hoitaa itse nidetunnusta odottavien niteiden haun
 	SendTabs(2)
-	ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
+	Send "{Enter down}{Enter up}"
 	Sleep 2000
 	SendTabs(65) ;SendShiftTabs(2)
-	ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
+	Send "{Enter down}{Enter up}"
 	Sleep 500
 	SendTabs(2)
 	Send Saved.ISBN
 	Sleep 100
 	sendTabs(8)
-	ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
+	Send "{Enter down}{Enter up}"
 	Sleep 500
 	SendTabs(10)
 	SendDowns(8)
 	SendTabs(48) ;SendShiftTabs(19)
-	ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
+	Send "{Enter down}{Enter up}"
 	Sleep 5000
 	SendTabs(18)
-	ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
+	Send "{Enter down}{Enter up}"
 	Sleep 2000
 	
 	; Tarkistetaan, onko tarroja tulostettu ja mennään sen mukaan
@@ -419,6 +428,8 @@ seuraavatTarrat(*)
 	{
 		SendTabs(6)
 	}
+	
+	ollaanNidetunnuksessa:
 
 	Loop Saved.Tarramaara
 	{
@@ -441,13 +452,13 @@ seuraavatTarrat(*)
 		
 		nidetunnuksenTarkistus:
 		
-		ControlSend "{Ctrl down}a{Ctrl up}", aktiivinenIkkuna
+		Send "{Ctrl down}a{Ctrl up}"
 		Sleep 100
-		ControlSend "{Ctrl down}a{Ctrl up}", aktiivinenIkkuna
+		Send "{Ctrl down}a{Ctrl up}"
 		Sleep 400
-		ControlSend "{Ctrl down}c{Ctrl up}", aktiivinenIkkuna
+		Send "{Ctrl down}c{Ctrl up}"
 		Sleep 100
-		ControlSend "{Ctrl down}c{Ctrl up}", aktiivinenIkkuna
+		Send "{Ctrl down}c{Ctrl up}"
 		Sleep 400
 		
 		;Tähän väliin tarkistus, että ollaan varmasti oikeassa kohdassa
@@ -511,7 +522,7 @@ seuraavatTarrat(*)
 			
 			SendTabs(11)
 			Sleep 500
-			ControlSend "{Space down}{Space up}", aktiivinenIkkuna
+			Send "{Space down}{Space up}"
 			;Välilyönti -> Siirretään siiloon
 			Sleep 2500
 			SendTabs(13)
@@ -523,7 +534,7 @@ seuraavatTarrat(*)
 		}
 		
 		Sleep 500
-		ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
+		Send "{Enter down}{Enter up}"
 		;Enter -> Tallennetaan
 		niteet := niteet + 1
 		Sleep 5000
@@ -532,7 +543,7 @@ seuraavatTarrat(*)
 		{
 			SendTabs(4)
 			Sleep 500
-			ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
+			Send "{Enter down}{Enter up}"
 			;Enter -> Siirrytään seuraavaan niteeseen
 			Sleep 2500
 			
@@ -571,7 +582,7 @@ seuraavatTarrat(*)
 		{
 			SendTabs(5)
 			Sleep 500
-			ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
+			Send "{Enter down}{Enter up}"
 			;Enter -> Siirrytään seuraavaan niteeseen
 			Sleep 2500
 			
@@ -592,7 +603,7 @@ seuraavatTarrat(*)
 		{
 			SendTabs(5)
 			Sleep 500
-			ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
+			Send "{Enter down}{Enter up}"
 			;Enter -> Siirrytään seuraavaan niteeseen
 			Sleep 2500
 			

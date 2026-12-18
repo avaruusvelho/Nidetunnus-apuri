@@ -1,31 +1,16 @@
-;T.A.R.M.O: Todella Ammattimainen, Reipas ja Mukautuva Ohjelma © 2026 by Toni Tonteri is licensed under CC BY-NC-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
-;1.9.3
-versio := "1.9.3"
+;V.A.R.A T.A.R.M.O: Varaversio Avuksi, jos Rupeaa virheille Altistumaan. Todella Ammattimainen, Reipas ja Mukautuva Ohjelma © 2026 by Toni Tonteri is licensed under CC BY-NC-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+;1.9.5
+versio := "1.9.5"
 
 
 #Requires AutoHotkey v2.0
 #SingleInstance Force
-
-; Tarvittavia muuttujia tähän
-global aktiivinenIkkuna := 0
 
 ;Tehdään hätästop painamalla Esc-näppäintä
 Esc::
 {
 	MsgBox "Painoit 'HÄTÄSEIS'-nappia, prosessi on nyt keskeytetty."
 	ExitApp
-}
-
-;VaraTarmon alustus
-try ;Katsotaan löytyykö VaraTarmo jo
-{
-	varaTarmo := FileOpen(A_ScriptDir "\VaraTarmo.ahk", "r")
-	varaTarmo.Close()
-}
-catch OSError ;Tämä ottaa kiinni jos filua ei löydy
-{
-	MsgBox "VaraTarmoa ei ole vielä asennettu, paina OK asentaaksesi sen."
-	Download "https://raw.githubusercontent.com/avaruusvelho/Nidetunnus-apuri/refs/heads/main/VaraTarmo.ahk", "VaraTarmo.ahk"
 }
 
 uudelleenAloitus:
@@ -35,8 +20,6 @@ MyGui := Gui()
 MyGui.Title := "T.A.R.M.O"
 MyGui.Add("Text", "w200 Center", "T.A.R.M.O:")
 MyGui.Add("Text", "w200 Center", "Todella Ammattimainen, Reipas ja Mukautuva Ohjelma")
-MyGui.Add("Text",, "Syötä tarroitettavan nimekkeen ISBN tähän:")
-isbnCtrl := MyGui.Add("Edit", "w200 vISBN")
 MyGui.Add("Text",, "Syötä ensimmäinen nidetunnus tähän:")
 nidetunnusCtrl := MyGui.Add("Edit", "w200 vNidetunnus Uppercase")
 MyGui.Add("Text",, "Syötä tarrojen kokonaismäärä tähän:")
@@ -54,19 +37,17 @@ if (A_UserName = "tonterto23")
 }
 MyGui.Add("Text",, "`nPaina 'OK' sulkeaksesi tämän ruudun ja`nsiirtyäksesi eteenpäin")
 MyGui.Add("Button", "w100 h25", "OK").OnEvent("Click", seuraavatTarrat)
-MyGui.Add("Button", "X+50", "Päivitys").OnEvent("Click", update)
+MyGui.OnEvent("Close", MyGui_Close)
+MyGui_Close(thisGui) {  ; Declaring this parameter is optional.
+    ExitApp
+}
 MyGui.Show()
 ;Return
 
 ;Tehdään Enterille oma hotkey, joka toimii vain ensimmäisen kahden lootan kanssa
 Enter::
 {
-	if (isbnCtrl.Focused = 1)
-	{
-		Sleep 50
-		nidetunnusCtrl.Focus()
-	}
-	else if (nidetunnusCtrl.Focused = 1)
+	if (nidetunnusCtrl.Focused = 1)
 	{
 		Sleep 50
 		tarramaaraCtrl.Focus()
@@ -112,34 +93,21 @@ genret 			:= Array(elaimet, erotiikka, era, fantasia, helppolukuiset, historia, 
 
 SendTabs(times)
 {
-	global aktiivinenIkkuna
+	
 	Loop times
 	{
-		ControlSend "{Tab down}{Tab up}", aktiivinenIkkuna
+		Send "{Tab down}{Tab up}"
 		Sleep 50
-	}
-	return
-}
-
-SendShiftTabs(times)
-{
-	global aktiivinenIkkuna
-	;ControlSend "{Shift down}", aktiivinenIkkuna
-	Sleep 100
-	Loop times
-	{
-		ControlSend "{Shift down}{Tab down}{Tab up}{Shift up}", aktiivinenIkkuna
-		Sleep 100
 	}
 	return
 }
 
 SendDowns(times)
 {
-	global aktiivinenIkkuna
+	
 	Loop times
 	{
-		ControlSend "{Down down}{Down up}", aktiivinenIkkuna
+		Send "{Down down}{Down up}"
 		Sleep 100
 	}
 }
@@ -176,14 +144,14 @@ genretAuroraan(*)
 			}
 			Sleep 100
 			SendTabs(8)
-			ControlSend "{Enter}"
+			Send "{Enter}"
 			SendTabs(3)
-			ControlSend "{Enter}"
+			Send "{Enter}"
 			Sleep 100
 			SendTabs(7)
 			SendDowns(8)
 			sendTabs(48)
-			ControlSend "{Enter}"
+			Send "{Enter}"
 			Sleep 100
 			; Odotetaan, että käyttäjä saanut hommansa hoidettua
 			KeyWait "Right", "D"
@@ -292,46 +260,6 @@ genreLisays(*)
 	}
 }
 
-update(*)
-{
-	Download "https://raw.githubusercontent.com/avaruusvelho/Nidetunnus-apuri/refs/heads/main/TARMO.ahk", "temp.txt"
-	try ;Koitetaan lukea ladattua tiedostoa
-	{
-		TempFileObj := FileOpen(A_ScriptDir "\temp.txt", "r")
-		Sleep 100
-		TempFileObj.ReadLine()
-		uusiVersio := TempFileObj.ReadLine()
-		uusiVersio := SubStr(uusiVersio, 2)
-		TempFileObj.Close()
-		Sleep 100
-		FileDelete(A_ScriptDir "\temp.txt")
-		
-		if VerCompare(versio, uusiVersio) < 0
-		{
-			MsgBox "Päivitys löytyi, paina 'OK' aloittaaksesi päivityksen`nNykyinen versio: " versio "`nUusi versio: " uusiVersio
-			Download "https://raw.githubusercontent.com/avaruusvelho/Nidetunnus-apuri/refs/heads/main/TARMO.ahk", "TARMO.ahk"
-			MsgBox "Päivityksen lataus onnistui, mutta sovellus vaatii uudelleenkäynnistyksen. Paina 'OK' käynnistääksesi ohjelman uudelleen."
-			Reload
-			Sleep 5000
-			MsgBox "Törmättiin odottamattomaan ongelmaan, käynnistä ohjelma uudestaan."
-			ExitApp
-		}
-		else if VerCompare(versio, uusiVersio) = 0
-		{
-			MsgBox "Sinulla on jo uusin versio käytössä!`nNykyinen versio: " versio "`nUusi versio: " uusiVersio
-		}
-		else
-		{
-			MsgBox "Sinulla on uudempi versio kuin verkossa, tämän ei pitäisi olla mahdollista. Kysy Toni paikalle jos voit.`nNykyinen versio: " versio "`nUusi versio: " uusiVersio
-		}
-	}
-	catch OSError ;Tämä ottaa kiinni jos syystä tai toisesta filua ei löydy
-	{
-		MsgBox "Jotain meni vikaan, kysy Tonilta"
-		ExitApp
-	}
-}
-
 seuraavatTarrat(*)
 {   
 	Saved := MyGui.Submit()
@@ -344,11 +272,6 @@ seuraavatTarrat(*)
 	else if (Saved.Tarramaara = "" or IsDigit(Saved.Tarramaara) = false)
 	{
 		MsgBox "Tarramäärässä virhe! Koitetaan uudestaan, paina 'OK' jatkaaksesi.", "Virheilmoitus"
-		Reload
-	}
-	else if (Saved.ISBN = "" or IsDigit(Saved.ISBN) = false)
-	{
-		MsgBox "ISBN:ssä oli jotain häikkää! Koitetaan uudestaan, paina 'OK' jatkaaksesi.", "Virheilmoitus"
 		Reload
 	}
 	
@@ -380,36 +303,6 @@ seuraavatTarrat(*)
 	KeyWait "a", "D"
 	Sleep 500
 	
-	; Tallennetaan tässä vaiheessa käyttämämme ikkunan id jatkoa varten, jollei sitä jo ole tallennettu
-	global aktiivinenIkkuna
-	;if (aktiivinenIkkuna != 0)
-	;{
-		aktiivinenIkkuna := WinGetID("A")
-		;WinMinimize aktiivinenIkkuna
-	;}
-	
-	; Seuraava pätkä hoitaa itse nidetunnusta odottavien niteiden haun
-	SendTabs(2)
-	ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
-	Sleep 2000
-	SendTabs(65) ;SendShiftTabs(2)
-	ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
-	Sleep 500
-	SendTabs(2)
-	Send Saved.ISBN
-	Sleep 100
-	sendTabs(8)
-	ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
-	Sleep 500
-	SendTabs(10)
-	SendDowns(8)
-	SendTabs(48) ;SendShiftTabs(19)
-	ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
-	Sleep 5000
-	SendTabs(18)
-	ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
-	Sleep 2000
-	
 	; Tarkistetaan, onko tarroja tulostettu ja mennään sen mukaan
 	if (Saved.onTulostettu = 1)
 	{
@@ -419,6 +312,8 @@ seuraavatTarrat(*)
 	{
 		SendTabs(6)
 	}
+	
+	ollaanNidetunnuksessa:
 
 	Loop Saved.Tarramaara
 	{
@@ -441,13 +336,13 @@ seuraavatTarrat(*)
 		
 		nidetunnuksenTarkistus:
 		
-		ControlSend "{Ctrl down}a{Ctrl up}", aktiivinenIkkuna
+		Send "{Ctrl down}a{Ctrl up}"
 		Sleep 100
-		ControlSend "{Ctrl down}a{Ctrl up}", aktiivinenIkkuna
+		Send "{Ctrl down}a{Ctrl up}"
 		Sleep 400
-		ControlSend "{Ctrl down}c{Ctrl up}", aktiivinenIkkuna
+		Send "{Ctrl down}c{Ctrl up}"
 		Sleep 100
-		ControlSend "{Ctrl down}c{Ctrl up}", aktiivinenIkkuna
+		Send "{Ctrl down}c{Ctrl up}"
 		Sleep 400
 		
 		;Tähän väliin tarkistus, että ollaan varmasti oikeassa kohdassa
@@ -511,7 +406,7 @@ seuraavatTarrat(*)
 			
 			SendTabs(11)
 			Sleep 500
-			ControlSend "{Space down}{Space up}", aktiivinenIkkuna
+			Send "{Space down}{Space up}"
 			;Välilyönti -> Siirretään siiloon
 			Sleep 2500
 			SendTabs(13)
@@ -523,7 +418,7 @@ seuraavatTarrat(*)
 		}
 		
 		Sleep 500
-		ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
+		Send "{Enter down}{Enter up}"
 		;Enter -> Tallennetaan
 		niteet := niteet + 1
 		Sleep 5000
@@ -532,7 +427,7 @@ seuraavatTarrat(*)
 		{
 			SendTabs(4)
 			Sleep 500
-			ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
+			Send "{Enter down}{Enter up}"
 			;Enter -> Siirrytään seuraavaan niteeseen
 			Sleep 2500
 			
@@ -571,7 +466,7 @@ seuraavatTarrat(*)
 		{
 			SendTabs(5)
 			Sleep 500
-			ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
+			Send "{Enter down}{Enter up}"
 			;Enter -> Siirrytään seuraavaan niteeseen
 			Sleep 2500
 			
@@ -592,7 +487,7 @@ seuraavatTarrat(*)
 		{
 			SendTabs(5)
 			Sleep 500
-			ControlSend "{Enter down}{Enter up}", aktiivinenIkkuna
+			Send "{Enter down}{Enter up}"
 			;Enter -> Siirrytään seuraavaan niteeseen
 			Sleep 2500
 			

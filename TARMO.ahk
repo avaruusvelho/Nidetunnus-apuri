@@ -1,10 +1,12 @@
 ;T.A.R.M.O: Todella Ammattimainen, Reipas ja Mukautuva Ohjelma © 2026 by Toni Tonteri is licensed under CC BY-NC-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
-;1.9.4
-versio := "1.9.4"
+;2.0
+versio := "2.0"
 
 
 #Requires AutoHotkey v2.0
 #SingleInstance Force
+
+FileEncoding("UTF-8")
 
 ;Tehdään hätästop painamalla Esc-näppäintä
 Esc::
@@ -83,7 +85,7 @@ genreGui := Gui()
 genreGui.Add("Text",, "Syötä nidetunnus tähän lootaan:")
 poistettavaTunnus := genreGui.Add("Edit", "vIsbari")
 genreGui.Add("Text",, "Valitse genre:")
-genreLista := genreGui.Add("DropDownList", "Choose11 vGenre",["Eläimet", "Erotiikka", "Erä", "Fantasia", "Helppolukuiset", "Historia", "Huumori", "Isotekstiset", "Joulu", "Jännitys", "Katselukirjat", "Kauhu", "Novellit", "Romantiikka", "Scifi", "Selkokirjat", "Sota", "Tavutetut", "Urheilu", "Uskonto"])
+genreLista := genreGui.Add("DropDownList", "Choose11 vGenre",["Eläimet", "Erotiikka", "Erä", "Fantasia", "Helppolukuiset", "Historia", "Huumori", "Isotekstiset", "Joulu", "Jännitys", "Katselukirjat", "Kauhu", "Novellit", "Romantiikka", "Scifi", "Selkokirjat", "Sota", "Tavukirjat", "Urheilu", "Uskonto"])
 genreGui.Add("Button", "w100 h25 Default", "Seuraava nide").OnEvent("Click", nideSiiloon)
 genreGui.Add("Button", "X+50", "Lopeta genretys").OnEvent("Click", genretAuroraan)
 
@@ -110,40 +112,6 @@ urheilu 		:= Array("Urheilu", 24)
 uskonto 		:= Array("Uskonto", 25)
 
 genret 			:= Array(elaimet, erotiikka, era, fantasia, helppolukuiset, historia, huumori, isotekstiset, joulu, jannitys, katselukirjat, kauhu, novellit, romantiikka, scifi, selko, sota, tavutetut, urheilu, uskonto)
-
-SendTabs(times)
-{
-	
-	Loop times
-	{
-		Send "{Tab down}{Tab up}"
-		Sleep 50
-	}
-	return
-}
-
-SendShiftTabs(times)
-{
-	
-	;Send "{Shift down}"
-	Sleep 100
-	Loop times
-	{
-		Send "{Shift down}{Tab down}{Tab up}{Shift up}"
-		Sleep 100
-	}
-	return
-}
-
-SendDowns(times)
-{
-	
-	Loop times
-	{
-		Send "{Down down}{Down up}"
-		Sleep 100
-	}
-}
 
 vaihdaStatusPois(*)
 {
@@ -347,11 +315,11 @@ seuraavatTarrat(*)
 		MsgBox "Tarramäärässä virhe! Koitetaan uudestaan, paina 'OK' jatkaaksesi.", "Virheilmoitus"
 		Reload
 	}
-	;else if (Saved.ISBN = "" or IsDigit(Saved.ISBN) = false)
-	;{
-	;	MsgBox "ISBN:ssä oli jotain häikkää! Koitetaan uudestaan, paina 'OK' jatkaaksesi.", "Virheilmoitus"
-	;	Reload
-	;}
+	else if (Saved.ISBN = "" or IsDigit(Saved.ISBN) = false)
+	{
+		MsgBox "ISBN:ssä oli jotain häikkää! Koitetaan uudestaan, paina 'OK' jatkaaksesi.", "Virheilmoitus"
+		Reload
+	}
 	
 	edellinenNidetunnus := Saved.Nidetunnus
 	varaNidetunnus := edellinenNidetunnus ;Tämä erroreita varten
@@ -376,65 +344,33 @@ seuraavatTarrat(*)
 	FileObj.WriteLine("---------------------------------------------UUSI SUORITUS-----------------------------------------------------")
 	FileObj.WriteLine("Aloitus: " FormatTime(A_Now, ))
 	aikaAlussa := A_Now
-
-	; Odotetaan käyttäjältä a:n painoa
-	KeyWait "a", "D"
-	Sleep 500
 	
-	;Tarkistetaan, aloitetaanko jo valmiiksi nidetunnuksen kohdalta
-	Send "{Ctrl down}a{Ctrl up}"
-	Sleep 100
-	Send "{Ctrl down}a{Ctrl up}"
-	Sleep 400
-	Send "{Ctrl down}c{Ctrl up}"
-	Sleep 100
-	Send "{Ctrl down}c{Ctrl up}"
-	Sleep 400
+	tarmoLista := FileOpen(A_Desktop "\tarmolista.txt", "rw") ;Tämä tekee uuden filun power automatea varten, jossa järjestys seuraava:
+	; 0: ISBN/is
+	; 1: tulostettu | ei tulostettu
+	; 2: genre
+	; 3: nidetunnus 1
+	; 4: nidetunnus 2
+	; ...
+	; n: nidetunnus x
 	
-	if (InStr(A_Clipboard, "LKES" , 1, 1) = 1)
-	{
-		Goto ollaanNidetunnuksessa
-	}
-	
-	
-	; Seuraava pätkä hoitaa itse nidetunnusta odottavien niteiden haun
-	SendTabs(2)
-	Send "{Enter down}{Enter up}"
-	Sleep 2000
-	SendTabs(65) ;SendShiftTabs(2)
-	Send "{Enter down}{Enter up}"
-	Sleep 500
-	SendTabs(2)
-	Send Saved.ISBN
-	Sleep 100
-	sendTabs(8)
-	Send "{Enter down}{Enter up}"
-	Sleep 500
-	SendTabs(10)
-	SendDowns(8)
-	SendTabs(48) ;SendShiftTabs(19)
-	Send "{Enter down}{Enter up}"
-	Sleep 5000
-	SendTabs(18)
-	Send "{Enter down}{Enter up}"
-	Sleep 2000
+	tarmoLista.WriteLine(Saved.ISBN "/is")
 	
 	; Tarkistetaan, onko tarroja tulostettu ja mennään sen mukaan
 	if (Saved.onTulostettu = 1)
 	{
-		SendTabs(5)
+		tarmoLista.WriteLine("tulostettu")
+		tarmoLista.WriteLine("Ei genreä")
 	}
 	else if (Saved.eiTulostettu = 1)
 	{
-		SendTabs(6)
+		tarmoLista.WriteLine("ei tulostettu")
+		tarmoLista.WriteLine(Saved.ValittuGenre)
 	}
-	
-	ollaanNidetunnuksessa:
 
+	; Sitten lasketaan kaikki nidetunnukset ja kirjoitetaan ne tarmolistaan
 	Loop Saved.Tarramaara
 	{
-		;Tyhjätään leikepöytä
-		A_Clipboard := ""
 		
 		nidetunnuksenTallennus:
 		
@@ -450,176 +386,9 @@ seuraavatTarrat(*)
 		kahdeksasvika := Integer(SubStr(edellinenNidetunnus, -8, 1))
 		loppuosa := String(viimeisetSeitseman vika)
 		
-		nidetunnuksenTarkistus:
-		
-		Send "{Ctrl down}a{Ctrl up}"
-		Sleep 100
-		Send "{Ctrl down}a{Ctrl up}"
-		Sleep 400
-		Send "{Ctrl down}c{Ctrl up}"
-		Sleep 100
-		Send "{Ctrl down}c{Ctrl up}"
-		Sleep 400
-		
-		;Tähän väliin tarkistus, että ollaan varmasti oikeassa kohdassa
-		if (InStr(A_Clipboard, "LKES" , 1, 1) = 0)
-		{
-			jatketaanko := MsgBox("Ohjelma törmäsi ongelmaan, Aurora luultavasti hidastelee. Haluatko jatkaa vai keskeyttää?`n`nJos haluat jatkaa, paina 'Uudelleen'. Muutoin paina 'Peruuta'", "Virheilmoitus", "RetryCancel")
-			if (jatketaanko = "Retry")
-			{
-				MsgBox("Tarkista, että " varaNidetunnus " on viimeisin nidetunnus, joka on tallennettu.`nTämän jälkeen siirry seuraavaan niteeseen, mene nidetunnuksen kohdalle ja paina 'a' jatkaaksesi.", "Uusi yritys",)
-				Sleep 100
-				; Odotetaan käyttäjältä a:n painoa
-				KeyWait "a", "D"
-				Goto nidetunnuksenTarkistus
-			}
-			else
-			{
-				FileObj.WriteLine("Suoritus päättyi virheeseen. Viimeisin leikepöydälle jäänyt sisältö: " A_Clipboard " Viimeisin syötetty nidetunnus: " varaNidetunnus)
-				aikaLopussa := A_Now
-				FileObj.WriteLine("Lopetus: " FormatTime(A_Now, ))
-				aikaKulunutSekuntit := DateDiff(aikaLopussa, aikaAlussa, "seconds")
-				aikaKulunutMinuutit := aikaKulunutSekuntit / 60			
-				kokonaisAika := kokonaisaika + aikaKulunutSekuntit
-			
-				;Kirjoitetaan apufilun päälle uusi kokonaisaika
-				HelpFileObj := FileOpen(A_Desktop "\apufilu.txt", "w")
-				HelpFileObj.WriteLine(kokonaisAika)
-				HelpFileObj.WriteLine(niteet)
-				HelpFileObj.Close()
-				
-				FileObj.WriteLine("Tämän suorituksen säästämä aika sekunteissa: " aikaKulunutSekuntit)
-				FileObj.WriteLine("Tämän suorituksen säästämä aika minuuteissa: " Round(aikaKulunutMinuutit))
-				FileObj.WriteLine("Kertynyt säästetty kokonaistyöaika sekunteissa: " kokonaisAika)
-				FileObj.WriteLine("Kertynyt säästetty kokonaistyöaika minuuteissa: " Round(kokonaisAika / 60))
-				FileObj.WriteLine("Nidetarrojen määrä kokonaisuudessaan tähän asti: " niteet)
-				Sleep 100
-				FileObj.Close()
-				Sleep 100
-				MsgBox "Valmista! Voit sulkea ikkunan.`n`n---------------Sitten vähän ihanaa statistiikkaa---------------`nTähän suoritukseen mennyt aika sekunteissa: " aikaKulunutSekuntit "`nTähän suoritukseen mennyt aika minuuteissa: " Round(aikaKulunutMinuutit) "`nKertynyt säästetty kokonaistyöaika minuuteissa: " Round(kokonaisAika / 60) "`nNidetarrojen määrä kokonaisuudessaan tähän asti: " niteet
-				ExitApp
-			}
-		}
-		
-		Send edellinenNidetunnus
-		Sleep 500
-		
-		;Tässä välissä eritellään, ollaanko tulostettu tarrat vai ei ja toimitaan tilanteen mukaan
-		if (Saved.eiTulostettu = 1)
-		{
-			;Tarroja ei ole vielä tulostettu, siirretään nide tarroitettavien siiloon
-			SendTabs(9)
-			if (Saved.ValittuGenre != "Ei genreä")
-			{
-				For genre in genret
-				{
-					if (genre[1] = Saved.ValittuGenre)
-					{
-						SendDowns(genre[2])
-					}
-				}
-			}
-			
-			SendTabs(11)
-			Sleep 500
-			Send "{Space down}{Space up}"
-			;Välilyönti -> Siirretään siiloon
-			Sleep 2500
-			SendTabs(13)
-		}
-		else if (Saved.onTulostettu = 1)
-		{
-			;Tarrat on jo tulostettu, siirrytään suoraan tallentamaan
-			SendTabs(29)
-		}
-		
-		Sleep 500
-		Send "{Enter down}{Enter up}"
-		;Enter -> Tallennetaan
-		niteet := niteet + 1
-		Sleep 5000
-		
-		if (A_Index = 1)
-		{
-			SendTabs(4)
-			Sleep 500
-			Send "{Enter down}{Enter up}"
-			;Enter -> Siirrytään seuraavaan niteeseen
-			Sleep 2500
-			
-			;Tarkistetaan, jos niteitä on vain kaksi vai enemmän
-			if (Saved.Tarramaara = 2)
-			{
-				if (Saved.eiTulostettu = 1)
-				{
-					;Tarroja ei ole tulostettu, siirrytään siis viisi Tabia eteenpäin
-					SendTabs(5)
-				}
-				else if (Saved.onTulostettu = 1)
-				{
-					;Tarrat on jo tulostettu, siirrytään siis neljä Tabia eteenpäin
-					SendTabs(4)
-				}
-				Sleep 500
-			}
-			else
-			{
-				if (Saved.eiTulostettu = 1)
-				{
-					;Tarroja ei ole tulostettu, siirrytään siis kuusi Tabia eteenpäin
-					SendTabs(6)
+		tarmoLista.WriteLine(edellinenNidetunnus)
 
-				}
-				else if (Saved.onTulostettu = 1)
-				{
-					;Tarrat on jo tulostettu, siirrytään siis viisi Tabia eteenpäin
-					SendTabs(5)
-				}
-				Sleep 500
-			}
-		}
-		else if (A_Index < Saved.Tarramaara - 1)
-		{
-			SendTabs(5)
-			Sleep 500
-			Send "{Enter down}{Enter up}"
-			;Enter -> Siirrytään seuraavaan niteeseen
-			Sleep 2500
-			
-			if (Saved.eiTulostettu = 1)
-			{
-				;Tarroja ei ole tulostettu, siirrytään siis kuusi Tabia eteenpäin
-				SendTabs(6)
-			}
-			else if (Saved.onTulostettu = 1)
-			{
-				;Tarrat on jo tulostettu, siirrytään siis viisi Tabia eteenpäin
-				SendTabs(5)
-			}
-			
-			Sleep 500
-		}
-		else if (A_Index = Saved.Tarramaara - 1)
-		{
-			SendTabs(5)
-			Sleep 500
-			Send "{Enter down}{Enter up}"
-			;Enter -> Siirrytään seuraavaan niteeseen
-			Sleep 2500
-			
-			if (Saved.eiTulostettu = 1)
-			{
-				;Tarroja ei ole tulostettu, siirrytään siis viisi Tabia eteenpäin
-				SendTabs(5)
-			}
-			else if (Saved.onTulostettu = 1)
-			{
-				;Tarrat on jo tulostettu, siirrytään siis neljä Tabia eteenpäin
-				SendTabs(4)
-			}
-			
-			Sleep 500
-		}
+		niteet := niteet + 1
 		
 		;Lasketaan seuraava nidetunnus
 		viimeisetSeitseman++
@@ -636,29 +405,81 @@ seuraavatTarrat(*)
 		varaNidetunnus := edellinenNidetunnus
 		edellinenNidetunnus := seuraavaNidetunnus
 	}
-		aikaLopussa := A_Now
-		FileObj.WriteLine("Lopetus: " FormatTime(A_Now, ))
-		aikaKulunutSekuntit := DateDiff(aikaLopussa, aikaAlussa, "seconds")
-		aikaKulunutMinuutit := aikaKulunutSekuntit / 60			
-		kokonaisAika := kokonaisaika + aikaKulunutSekuntit
+	
+	tarmoLista.Close()
+	
+	Sleep 500
+	
+	Run A_Desktop "\TARMOPOWER.url"
+	
+	; Pistetään tähän loputon looppi tarkastamaan, milloin tarmolista poistetaan eli power automate on valmis
+	While true
+	{
+		try ;Koitetaan lukea tarmolistaa
+		{
+			onkoPoistettu := FileOpen(A_Desktop "\tarmolista.txt", "r")
+			onkoPoistettu.Close()
+		}
+		catch OSError ;Tämä ottaa kiinni kun filu on poistettu
+		{
+			Continue
+		}
 		
-		;Kirjoitetaan apufilun päälle uusi kokonaisaika
-		HelpFileObj := FileOpen(A_Desktop "\apufilu.txt", "w")
-		HelpFileObj.WriteLine(kokonaisAika)
-		HelpFileObj.WriteLine(niteet)
-		HelpFileObj.Close()
+		Sleep 2000 ; Laitetaan tarkistamaan vain parin sekunnin välein, ettei juokse turhan nopeaa
 		
-		FileObj.WriteLine("Tämän suorituksen säästämä aika sekunteissa: " aikaKulunutSekuntit)
-		FileObj.WriteLine("Tämän suorituksen säästämä aika minuuteissa: " Round(aikaKulunutMinuutit))
-		FileObj.WriteLine("Kertynyt säästetty kokonaistyöaika sekunteissa: " kokonaisAika)
-		FileObj.WriteLine("Kertynyt säästetty kokonaistyöaika minuuteissa: " Round(kokonaisAika / 60))
-		FileObj.WriteLine("Nidetarrojen määrä kokonaisuudessaan tähän asti: " niteet)
-		Sleep 500
-		FileObj.Close()
-		kylVaiEi := MsgBox("Valmista! Voit halutessasi aloittaa seuraavan nimekkeen tarroituksen suoraan painamalla 'Kyllä'.`nVoit myös lopettaa painamalla 'Ei'. Tässä perään myös kivaa statistiikkaa:`n------------------------------------------------------------`nTähän suoritukseen mennyt aika sekunteissa: " aikaKulunutSekuntit "`nTähän suoritukseen mennyt aika minuuteissa (pyöristettynä): " Round(aikaKulunutMinuutit) "`nKertynyt säästetty kokonaistyöaika minuuteissa (pyöristettynä): " Round(kokonaisAika / 60) "`nNidetarrojen määrä kokonaisuudessaan tähän asti: " niteet,, "YesNo")
-		if kylVaiEi = "Yes"
-			Reload
-		else
+		; Hätälopetus jos suorituksessa kestää yli 10 min
+		If (DateDiff(aikaLopussa, aikaAlussa, "seconds") >= 600)
+		{
+			MsgBox "Suorituksessa on kestänyt yli 10 minuuttia, jotain on pielessä. Sammuta Power Automate ettei jää rullaamaan taustalle. Kysy Tonia apuun jos paikkeilla"
+			FileObj.WriteLine("Suoritus päättyi virheeseen. Viimeisin leikepöydälle jäänyt sisältö: " A_Clipboard " Viimeisin syötetty nidetunnus: " varaNidetunnus)
+			aikaLopussa := A_Now
+			FileObj.WriteLine("Lopetus: " FormatTime(A_Now, ))
+			aikaKulunutSekuntit := DateDiff(aikaLopussa, aikaAlussa, "seconds")
+			aikaKulunutMinuutit := aikaKulunutSekuntit / 60			
+			kokonaisAika := kokonaisaika + aikaKulunutSekuntit
+		
+			;Kirjoitetaan apufilun päälle uusi kokonaisaika
+			HelpFileObj := FileOpen(A_Desktop "\apufilu.txt", "w")
+			HelpFileObj.WriteLine(kokonaisAika)
+			HelpFileObj.WriteLine(niteet)
+			HelpFileObj.Close()
+			
+			FileObj.WriteLine("Tämän suorituksen säästämä aika sekunteissa: " aikaKulunutSekuntit)
+			FileObj.WriteLine("Tämän suorituksen säästämä aika minuuteissa: " Round(aikaKulunutMinuutit))
+			FileObj.WriteLine("Kertynyt säästetty kokonaistyöaika sekunteissa: " kokonaisAika)
+			FileObj.WriteLine("Kertynyt säästetty kokonaistyöaika minuuteissa: " Round(kokonaisAika / 60))
+			FileObj.WriteLine("Nidetarrojen määrä kokonaisuudessaan tähän asti: " niteet)
+			Sleep 100
+			FileObj.Close()
+			Sleep 100
 			ExitApp
+		}
+		
 	}
+		
+	aikaLopussa := A_Now
+	FileObj.WriteLine("Lopetus: " FormatTime(A_Now, ))
+	aikaKulunutSekuntit := DateDiff(aikaLopussa, aikaAlussa, "seconds")
+	aikaKulunutMinuutit := aikaKulunutSekuntit / 60			
+	kokonaisAika := kokonaisaika + aikaKulunutSekuntit
+	
+	;Kirjoitetaan apufilun päälle uusi kokonaisaika
+	HelpFileObj := FileOpen(A_Desktop "\apufilu.txt", "w")
+	HelpFileObj.WriteLine(kokonaisAika)
+	HelpFileObj.WriteLine(niteet)
+	HelpFileObj.Close()
+	
+	FileObj.WriteLine("Tämän suorituksen säästämä aika sekunteissa: " aikaKulunutSekuntit)
+	FileObj.WriteLine("Tämän suorituksen säästämä aika minuuteissa: " Round(aikaKulunutMinuutit))
+	FileObj.WriteLine("Kertynyt säästetty kokonaistyöaika sekunteissa: " kokonaisAika)
+	FileObj.WriteLine("Kertynyt säästetty kokonaistyöaika minuuteissa: " Round(kokonaisAika / 60))
+	FileObj.WriteLine("Nidetarrojen määrä kokonaisuudessaan tähän asti: " niteet)
+	Sleep 500
+	FileObj.Close()
+	kylVaiEi := MsgBox("Valmista! Voit halutessasi aloittaa seuraavan nimekkeen tarroituksen suoraan painamalla 'Kyllä'.`nVoit myös lopettaa painamalla 'Ei'. Tässä perään myös kivaa statistiikkaa:`n------------------------------------------------------------`nTähän suoritukseen mennyt aika sekunteissa: " aikaKulunutSekuntit "`nTähän suoritukseen mennyt aika minuuteissa (pyöristettynä): " Round(aikaKulunutMinuutit) "`nKertynyt säästetty kokonaistyöaika minuuteissa (pyöristettynä): " Round(kokonaisAika / 60) "`nNidetarrojen määrä kokonaisuudessaan tähän asti: " niteet,, "YesNo")
+	if kylVaiEi = "Yes"
+		Reload
+	else
+		ExitApp
+}
 	

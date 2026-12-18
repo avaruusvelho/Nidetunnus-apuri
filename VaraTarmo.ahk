@@ -1,6 +1,6 @@
 ;V.A.R.A T.A.R.M.O: Varaversio Avuksi, jos Rupeaa virheille Altistumaan. Todella Ammattimainen, Reipas ja Mukautuva Ohjelma © 2026 by Toni Tonteri is licensed under CC BY-NC-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
-;1.9.5
-versio := "1.9.5"
+;1.9.6
+versio := "1.9.6"
 
 
 #Requires AutoHotkey v2.0
@@ -302,18 +302,6 @@ seuraavatTarrat(*)
 	; Odotetaan käyttäjältä a:n painoa
 	KeyWait "a", "D"
 	Sleep 500
-	
-	; Tarkistetaan, onko tarroja tulostettu ja mennään sen mukaan
-	if (Saved.onTulostettu = 1)
-	{
-		SendTabs(5)
-	}
-	else if (Saved.eiTulostettu = 1)
-	{
-		SendTabs(6)
-	}
-	
-	ollaanNidetunnuksessa:
 
 	Loop Saved.Tarramaara
 	{

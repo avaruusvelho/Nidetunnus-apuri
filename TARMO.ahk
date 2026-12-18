@@ -1,6 +1,6 @@
 ;T.A.R.M.O: Todella Ammattimainen, Reipas ja Mukautuva Ohjelma © 2026 by Toni Tonteri is licensed under CC BY-NC-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
-;2.0
-versio := "2.0"
+;2.0.1
+versio := "2.0.1"
 
 
 #Requires AutoHotkey v2.0
@@ -47,10 +47,6 @@ MyGui.Add("Radio", "Checked veiTulostettu", "Tarroja EI OLE tulostettu").OnEvent
 MyGui.Add("Radio", "vonTulostettu", "Tarrat ON tulostettu`n").OnEvent("Click", vaihdaStatusPois)
 MyGui.Add("Text",, "Valitse genre tarvittaessa:")
 listaGenreista := MyGui.Add("DropDownList", "Choose1 vValittuGenre", ["Ei genreä", "Eläimet", "Erotiikka", "Erä", "Fantasia", "Helppolukuiset", "Historia", "Huumori", "Isotekstiset", "Joulu", "Jännitys", "Katselukirjat", "Kauhu", "Novellit", "Romantiikka", "Scifi", "Selkokirjat", "Sota", "Tavutetut", "Urheilu", "Uskonto"])
-if (A_UserName = "tonterto23")
-{
-	MyGui.Add("Button",, "Tonin genrenappi").onEvent("Click", genreLisays)
-}
 MyGui.Add("Text",, "`nPaina 'OK' sulkeaksesi tämän ruudun ja`nsiirtyäksesi eteenpäin")
 MyGui.Add("Button", "w100 h25", "OK").OnEvent("Click", seuraavatTarrat)
 MyGui.Add("Button", "X+50", "Päivitys").OnEvent("Click", update)
@@ -80,39 +76,6 @@ Enter::
 	}
 }
 
-; Tehdään sitten valmiiksi genren lisäyksen Gui
-genreGui := Gui()
-genreGui.Add("Text",, "Syötä nidetunnus tähän lootaan:")
-poistettavaTunnus := genreGui.Add("Edit", "vIsbari")
-genreGui.Add("Text",, "Valitse genre:")
-genreLista := genreGui.Add("DropDownList", "Choose11 vGenre",["Eläimet", "Erotiikka", "Erä", "Fantasia", "Helppolukuiset", "Historia", "Huumori", "Isotekstiset", "Joulu", "Jännitys", "Katselukirjat", "Kauhu", "Novellit", "Romantiikka", "Scifi", "Selkokirjat", "Sota", "Tavukirjat", "Urheilu", "Uskonto"])
-genreGui.Add("Button", "w100 h25 Default", "Seuraava nide").OnEvent("Click", nideSiiloon)
-genreGui.Add("Button", "X+50", "Lopeta genretys").OnEvent("Click", genretAuroraan)
-
-; Lisätään yleisimmille genreille arrayt
-elaimet 		:= Array("Eläimet", 1)
-erotiikka 		:= Array("Erotiikka", 2)
-era 			:= Array("Erä", 3)
-fantasia 		:= Array("Fantasia", 4)
-helppolukuiset 	:= Array("Helppolukuiset", 5)
-historia 		:= Array("Historia", 7)
-huumori 		:= Array("Huumori", 8)
-isotekstiset 	:= Array("Isotekstiset", 9)
-joulu 			:= Array("Joulu", 10)
-jannitys 		:= Array("Jännitys", 11)
-katselukirjat 	:= Array("Katselukirjat", 12)
-kauhu 			:= Array("Kauhu", 13)
-novellit 		:= Array("Novellit", 17)
-romantiikka 	:= Array("Romantiikka", 19)
-scifi 			:= Array("Scifi", 20)
-selko 			:= Array("Selkokirjat", 21)
-sota 			:= Array("Sota", 22)
-tavutetut 		:= Array("Tavutetut", 23)
-urheilu 		:= Array("Urheilu", 24)
-uskonto 		:= Array("Uskonto", 25)
-
-genret 			:= Array(elaimet, erotiikka, era, fantasia, helppolukuiset, historia, huumori, isotekstiset, joulu, jannitys, katselukirjat, kauhu, novellit, romantiikka, scifi, selko, sota, tavutetut, urheilu, uskonto)
-
 vaihdaStatusPois(*)
 {
 	listaGenreista.Choose(1)
@@ -122,143 +85,6 @@ vaihdaStatusPois(*)
 vaihdaStatusPaalle(*)
 {
 	listaGenreista.Enabled := true
-}
-
-genretAuroraan(*)
-{
-	For genre in genret
-	{
-		if (genre.Length > 2)
-		{	
-			genreGui.Hide()
-			MsgBox "Nyt genrenä: '" genre[1] "'. Mene etä-Silverin niteiden hakuun ja avaa 'Laajennettu haku', sitten paina nuolta oikealle ->`nKun olet laittanut sijainnin '" genre[1] "' joukkomuutoksella paikalleen, paina nuolta oikealle uudestaan."
-			KeyWait "Right", "D"
-			Sleep 500
-			
-			For isbn in genre
-			{
-				if (A_Index > 2)
-				{
-					SendText isbn "/is TAI "
-					Sleep 100
-				}
-			}
-			Sleep 100
-			SendTabs(8)
-			Send "{Enter}"
-			SendTabs(3)
-			Send "{Enter}"
-			Sleep 100
-			SendTabs(7)
-			SendDowns(8)
-			sendTabs(48)
-			Send "{Enter}"
-			Sleep 100
-			; Odotetaan, että käyttäjä saanut hommansa hoidettua
-			KeyWait "Right", "D"
-		}
-	}
-	
-	MsgBox "Valmista tuli!"
-	ExitApp
-}
-
-genreTiedostosta()
-{
-	valittuFilu := FileSelect(3, A_Desktop, "Valitse tiedosto", "Text Documents (*.txt; *.doc)")
-	if (valittuFilu = "")
-	{
-		MsgBox "Tiedostoa ei valittu."
-	}
-	else
-	{
-		;MsgBox "Valitun tiedoston polku:`n" valittuFilu
-		try ;Koitetaan lukea apufilua
-		{
-			;genreLista := FileOpen(valittuFilu, "r")
-			isbnLause := ""
-			Loop read, valittuFilu
-			{
-				isbnLause := isbnLause A_LoopReadLine "/is TAI "
-			}
-			;genreLista.Close()
-			uusiKopiointi:
-			A_Clipboard := isbnLause
-			kopiointi := MsgBox("Tiedoston luku onnistui ja lauseke on nyt kopioitu leikepöydälle.`nTarvittaessa voit kopioida lausekkeen uudelleen.", "Genrelauseke muodostettu", "RetryCancel")
-			if (kopiointi = "Retry")
-			{
-				Goto uusiKopiointi
-			}
-			else
-			{
-				poistetaanko := MsgBox("Tyhjätäänkö tiedosto?", "Tyhjätäänkö?", "YesNo")
-				if (poistetaanko = "Yes")
-				{
-					;FileDelete(valittuFilu)
-					;Kirjoitetaan filun päälle uusi filu eli tyhjätään se
-					tyhjattavaFilu := FileOpen(valittuFilu, "w")
-					tyhjattavaFilu.Close()
-					MsgBox "Tiedosto on nyt tyhjätty."
-				}
-			}
-		}
-		catch OSError ;Tämä ottaa kiinni jos syystä tai toisesta filua ei löydy
-		{
-			MsgBox "Jotakin meni pieleen."
-		}
-	}
-}
-
-nideSiiloon(*)
-{
-	tallennettu := genreGui.Submit()
-	switch tallennettu.Genre
-	{
-		case "Eläimet": 		elaimet.Push(String(tallennettu.Isbari))
-		case "Erotiikka": 		erotiikka.Push(String(tallennettu.Isbari))
-		case "Erä": 			era.Push(String(tallennettu.Isbari))
-		case "Fantasia": 		fantasia.Push(String(tallennettu.Isbari))
-		case "Helppolukuiset": 	helppolukuiset.Push(String(tallennettu.Isbari))
-		case "Historia": 		historia.Push(String(tallennettu.Isbari))
-		case "Huumori": 		huumori.Push(String(tallennettu.Isbari))
-		case "Isotekstiset": 	isotekstiset.Push(String(tallennettu.Isbari))
-		case "Joulu": 			joulu.Push(String(tallennettu.Isbari))
-		case "Jännitys": 		jannitys.Push(String(tallennettu.Isbari))
-		case "Katselukirjat": 	katselukirjat.Push(String(tallennettu.Isbari))
-		case "Kauhu": 			kauhu.Push(String(tallennettu.Isbari))
-		case "Novellit": 		novellit.Push(String(tallennettu.Isbari))
-		case "Romantiikka": 	romantiikka.Push(String(tallennettu.Isbari))
-		case "Scifi": 			scifi.Push(String(tallennettu.Isbari))
-		case "Selkokirjat": 	selko.Push(String(tallennettu.Isbari))
-		case "Sota": 			sota.Push(String(tallennettu.Isbari))
-		case "Tavutetut": 		tavutetut.Push(String(tallennettu.Isbari))
-		case "Urheilu":			urheilu.Push(String(tallennettu.Isbari))
-		case "Uskonto": 		uskonto.Push(String(tallennettu.Isbari))
-	}
-	genreLista.Choose(tallennettu.Genre)
-	poistettavaTunnus.Text := ""
-	Sleep 250
-	genreManuaalisesti()
-}
-
-genreManuaalisesti()
-{	
-	; genreGui esiin
-	genreGui.Show()
-}
-
-genreLisays(*)
-{
-	lisaysTapa := MsgBox("Lisäätkö tiedostot manuaalisesti ('Kyllä') vai otetaanko tiedostosta ('Ei')?", "Manuaalisesti vai tiedostosta", "YesNo")
-	if (lisaysTapa = "No")
-	{
-		genreTiedostosta()
-	}
-	else if (lisaysTapa = "Yes")
-	{
-		MyGui.Hide()
-		genreManuaalisesti()
-	}
 }
 
 update(*)
@@ -428,7 +254,7 @@ seuraavatTarrat(*)
 		Sleep 2000 ; Laitetaan tarkistamaan vain parin sekunnin välein, ettei juokse turhan nopeaa
 		
 		; Hätälopetus jos suorituksessa kestää yli 10 min
-		If (DateDiff(aikaLopussa, aikaAlussa, "seconds") >= 600)
+		If (DateDiff(A_Now, aikaAlussa, "seconds") >= 600)
 		{
 			MsgBox "Suorituksessa on kestänyt yli 10 minuuttia, jotain on pielessä. Sammuta Power Automate ettei jää rullaamaan taustalle. Kysy Tonia apuun jos paikkeilla"
 			FileObj.WriteLine("Suoritus päättyi virheeseen. Viimeisin leikepöydälle jäänyt sisältö: " A_Clipboard " Viimeisin syötetty nidetunnus: " varaNidetunnus)

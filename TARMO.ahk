@@ -1,12 +1,47 @@
 ;T.A.R.M.O: Todella Ammattimainen, Reipas ja Mukautuva Ohjelma © 2026 by Toni Tonteri is licensed under CC BY-NC-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
-;2.0.1
-versio := "2.0.1"
+;2.0.2
+versio := "2.0.2"
 
 
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 
 FileEncoding("UTF-8")
+
+; ===== VIDEO SPLASH SCREEN =====
+
+videoPath := A_ScriptDir "\tarmonTarpeelliset\tarmologo.mp4"
+
+; Create a borderless window
+splash := Gui("-Caption +AlwaysOnTop")
+splash.BackColor := "Black"
+
+; Add Windows Media Player control
+player := splash.Add("ActiveX", "w400 h300", "WMPlayer.OCX")
+
+; Configure playback
+player.Value.settings.autoStart := false
+player.Value.settings.volume := 0
+player.Value.uiMode := "none"
+player.Value.URL := videoPath
+
+; Show splash screen centered
+splash.Show("w400 h300 Center")
+
+; Start video
+player.Value.controls.play()
+
+; Wait until video finishes
+Sleep(300)
+
+while (player.Value.playState != 1) {
+    Sleep(100)
+}
+
+; Close splash screen
+splash.Destroy()
+
+TraySetIcon A_ScriptDir "\tarmonTarpeelliset\tarmologo.ico"
 
 ;Tehdään hätästop painamalla Esc-näppäintä
 Esc::
@@ -33,6 +68,7 @@ uudelleenAloitus:
 MyGui := Gui()
 MyGui.Title := "T.A.R.M.O"
 MyGui.Add("Text", "w200 Center", "T.A.R.M.O:")
+MyGui.Add("Picture", "w200 h-1 Center", A_ScriptDir "\tarmonTarpeelliset\tarmologo.png")
 MyGui.Add("Text", "w200 Center", "Todella Ammattimainen, Reipas ja Mukautuva Ohjelma")
 MyGui.Add("Text",, "Syötä tarroitettavan nimekkeen ISBN tähän:")
 isbnCtrl := MyGui.Add("Edit", "w200 vISBN")
@@ -40,7 +76,6 @@ MyGui.Add("Text",, "Syötä ensimmäinen nidetunnus tähän:")
 nidetunnusCtrl := MyGui.Add("Edit", "w200 vNidetunnus Uppercase")
 MyGui.Add("Text",, "Syötä tarrojen kokonaismäärä tähän:")
 tarramaaraCtrl := MyGui.Add("Edit", "w200 vTarramaara")
-MyGui.Add("Text",, "HOX! Suljettuasi tämän ruudun,`nsiirry etäSilverissä Niteiden hakuun,`nklikkaa vapaasanahaku-kenttää`nja paina sitten a-kirjainta, niin ohjelma`nalkaa laittaa nidetunnuksia paikoilleen.`nÄlä koske tietokoneeseen, ennenkuin`nohjelma ilmoittaa olevansa valmis.`nJos ilmenee tarve pysäyttää ohjelma`nkesken suorituksen, paina Esc-näppäintä.`n")
 MyGui.Add("Text",, "HÄTÄSEIS-NAPPI: ESC`n")
 MyGui.Add("Text",, "Valitse jompikumpi tilanteen mukaan:")
 MyGui.Add("Radio", "Checked veiTulostettu", "Tarroja EI OLE tulostettu").OnEvent("Click", vaihdaStatusPaalle)
@@ -239,7 +274,8 @@ seuraavatTarrat(*)
 	Run A_Desktop "\TARMOPOWER.url"
 	
 	; Pistetään tähän loputon looppi tarkastamaan, milloin tarmolista poistetaan eli power automate on valmis
-	While true
+	stillRunning := true
+	While (stillRunning = true)
 	{
 		try ;Koitetaan lukea tarmolistaa
 		{
@@ -248,7 +284,8 @@ seuraavatTarrat(*)
 		}
 		catch OSError ;Tämä ottaa kiinni kun filu on poistettu
 		{
-			Continue
+			stillRunning := false
+			Break
 		}
 		
 		Sleep 2000 ; Laitetaan tarkistamaan vain parin sekunnin välein, ettei juokse turhan nopeaa
